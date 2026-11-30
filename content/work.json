@@ -1,5 +1,42 @@
 [
   {
+    "slug": "elite-fitness",
+    "name": "Elite Fitness",
+    "status": "In progress",
+    "url": "/lab/fitness-v2",
+    "image": "/work/elite-fitness.jpg",
+    "summary": "A workout and food app we're building for Elite Fitness and Coach Q: a program built from each member's goal, video on every exercise and a barcode scanner.",
+    "industry": "Fitness",
+    "location": "Online",
+    "launched": "In progress",
+    "services": [
+      "App design",
+      "Workout programs",
+      "Food and barcode tracking",
+      "Installs like an app"
+    ],
+    "client": "Elite Fitness is Coach Q's training brand. He teaches workouts on YouTube.",
+    "challenge": "His coaching lived in videos and paper forms. He needed one place where members get a plan, follow it and track it.",
+    "built": [
+      "A sign-up with his own health check, goal and testing forms",
+      "A program built from each member's goal, schedule and equipment",
+      "A full-screen workout player with video, sets, weight and rest",
+      "Easier and harder versions of exercises, with swaps",
+      "Food search and a barcode scanner with real nutrition data",
+      "Screens for progress and for the coach"
+    ],
+    "result": "In progress. The preview uses sample data. Member accounts and payments come next. Tap the preview to try it.",
+    "industries": [
+      "fitness"
+    ],
+    "mark": {
+      "text": "ELITE FITNESS",
+      "font": "Montserrat",
+      "weight": 900
+    },
+    "added": "2026-11-30"
+  },
+  {
     "slug": "cheers-entertainment",
     "name": "Cheers Entertainment",
     "status": "Free mockup",

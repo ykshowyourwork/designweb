@@ -159,5 +159,25 @@
    "Hours that say open now, or when you open next",
    "A catering request form that goes straight to your phone"
   ]
+ },
+ {
+  "slug": "fitness",
+  "name": "Fitness",
+  "plural": "trainers and gyms",
+  "headline": "Websites and apps for trainers and gyms that keep members showing up.",
+  "intro": "People search for a trainer when they're ready to start. Your site has to show your results, make it easy to sign up, and give members a reason to come back. We build that.",
+  "searches": [
+   "personal trainer near me",
+   "gym near me",
+   "online fitness coach",
+   "strength training for beginners"
+  ],
+  "build": [
+   "A sign-up form that asks about goals and health before day one",
+   "A page for each program you sell, with prices",
+   "Your workout videos, easy to find on a phone",
+   "Online booking and monthly payments",
+   "An app members can add to their home screen"
+  ]
  }
 ]
