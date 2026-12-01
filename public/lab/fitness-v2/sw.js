@@ -1,5 +1,5 @@
 // Offline support for /lab/fitness-v2/ only. Network first, so updates always arrive; the saved copy is the backup.
-const CACHE = "elite-fitness-v2-1", SCOPE = new URL("./", self.location).pathname;
+const CACHE = "elite-fitness-v2-2", SCOPE = new URL("./", self.location).pathname;
 const SHELL = ["./", "app.js", "engine.js", "store.js", "sample.js", "config.js", "account.js", "coach.js", "exercises.json", "manifest.webmanifest", "logo.webp", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("elite-fitness-v2-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

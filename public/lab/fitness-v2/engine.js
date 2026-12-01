@@ -57,8 +57,8 @@ const PERF = { 2: ["full_a+speed", "full_b+speed"], 3: ["full_a", "speed_agility
 export const SPLITS = { muscle_gain: LIFT, strength: LIFT, weight_loss: FIT, general_health: FIT, performance: PERF };
 const PERF_IN = { 2: ["full_a", "full_b"], 3: ["full_a", "speed_agility", "full_b"], 4: ["full_a", "speed_agility", "full_b", "speed_agility"], 5: ["full_a", "speed_agility", "full_b", "speed_agility", "recovery"], 6: ["full_a", "speed_agility", "recovery", "full_b", "speed_agility", "recovery"] };
 const PERF_POST = { 2: ["full_a", "full_b"], 3: ["full_a", "recovery", "full_b"], 4: ["full_a", "recovery", "full_b", "recovery"], 5: ["full_a", "recovery", "full_b", "recovery", "cardio"], 6: ["full_a", "recovery", "cardio", "full_b", "recovery", "cardio"] };
-// Preferred training days (Monday = 0). Six days runs three on, one off, so no more than 3 lifting days land in a row.
-export const TRAIN_DOWS = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 4, 5], 6: [0, 1, 2, 3, 4, 5, 6] };
+// Preferred training days (Monday = 0). Six days is Monday to Saturday, Sunday off.
+export const TRAIN_DOWS = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 4, 5], 6: [0, 1, 2, 3, 4, 5] };
 export function splitFor({ goal, days, season = "off", phase = goal, blocked = false, stress = "both" }) {
   let keys = goal === "performance" && season === "in" ? PERF_IN[days] : goal === "performance" && season === "post" ? PERF_POST[days] : SPLITS[goal][days];
   if (goal === "performance" && season === "pre") keys = keys.map((k) => (k === "full_a" || k === "full_b" ? `${k}+speed` : k));
@@ -137,10 +137,68 @@ export function painFromText(text) {
   for (const [a, re] of [["neck", /neck/], ["shoulder", /shoulder|rotator/], ["elbow", /elbow/], ["wrist", /wrist|carpal/], ["low_back", /back|sciatic|spine|disc/], ["hip", /hip\b|hips\b/], ["knee", /knee|acl|mcl|meniscus/], ["ankle", /ankle|achilles/]]) if (re.test(t)) out.push(a);
   return out;
 }
-export function dislikesFromText(text, EX) {
-  const t = ` ${String(text || "").toLowerCase().replace(/[^a-z ]+/g, " ")} `;
-  return EX.filter((e) => { const n = e.name.toLowerCase().replace(/[^a-z ]+/g, " ").trim(); return t.includes(` ${n} `) || t.includes(` ${n}s `) || t.includes(` ${n}es `); }).map((e) => e.id);
+// What a person typed that they don't like, in their own words, to the moves it means.
+// Handles plurals, short names (RDL, pushups), typos, gear ("no kettlebells"), kinds ("jumping", "abs"),
+// "I love squats but hate lunges", and "all squats except goblet squats".
+const DIS_ALIAS = [
+  [/\brdls?\b/g, "romanian deadlift"], [/\bohp\b/g, "overhead press"], [/\bdbs?\b/g, "dumbbell"], [/\bbbs?\b/g, "barbell"], [/\bkbs?\b/g, "kettlebell"], [/\bbss\b/g, "bulgarian split squat"],
+  [/\bpush ?ups?\b/g, "push up"], [/\bpull ?ups?\b/g, "pull up"], [/\bchin ?ups?\b/g, "chin up"], [/\bstep ?ups?\b/g, "step up"], [/\bsit ?ups?\b/g, "crunch"], [/\bdead ?lift(s|ing)?\b/g, "deadlift"],
+  [/\bpull ?downs?\b/g, "pulldown"], [/\bpush ?downs?\b/g, "pushdown"], [/\bkettle ?bells?\b/g, "kettlebell"], [/\bdumb ?bells?\b/g, "dumbbell"], [/\bbar ?bells?\b/g, "barbell"], [/\bbenching\b/g, "bench press"],
+  [/\bmed(icine)? ?balls?\b/g, "medicine ball"], [/\btrx\b/g, "suspension"], [/\bfarmers? (carry|carries|walks?)\b/g, "farmer carry"], [/\bab (roller|wheel)s?\b/g, "ab wheel"], [/\bthrusts\b/g, "thrust"], [/\browing machines?\b|\bergs?\b/g, "rower"], [/\bstair ?(masters?|climbers?|machines?)\b/g, "stairmaster"],
+];
+const DIS_KIND = {
+  jump: (e) => e.pattern === "plyo_agility" && /jump|hop/i.test(e.name), plyo: (e) => e.pattern === "plyo_agility" && /jump|hop|slam|throw/i.test(e.name), hop: (e) => /jump|hop/i.test(e.name) && e.pattern === "plyo_agility",
+  plyometric: (e) => e.pattern === "plyo_agility", sprint: (e) => e.id === "pro-agility-shuttle", agility: (e) => /agility/.test(e.id), ab: (e) => e.pattern === "core", core: (e) => e.pattern === "core", carry: (e) => e.pattern === "carry" && /carry/.test(e.id),
+  curl: (e) => /biceps-curl/.test(e.id), "foam roll": (e) => e.pattern === "foam_roll", "foam rolling": (e) => e.pattern === "foam_roll", stretch: (e) => e.pattern === "stretch", row: (e) => e.pattern === "pull_horizontal", crawl: (e) => e.id === "bear-crawl",
+  overhead: (e) => e.pattern === "push_vertical" || /overhead/.test(e.id), hiit: (e) => e.pattern === "cardio", "shoulder press": (e) => e.pattern === "push_vertical" && /press/.test(e.id), "overhead press": (e) => e.pattern === "push_vertical" && /press/.test(e.id), "bench press": (e) => /bench-press/.test(e.id), "chest press": (e) => /bench-press|chest-press/.test(e.id),
+};
+const DIS_GEAR = { kettlebell: "kettlebell", barbell: "barbell", dumbbell: "dumbbell", machine: "machine", cable: "cable", band: "band", suspension: "suspension", "medicine ball": "medicine_ball", "foam roller": "foam_roller" };
+// One of these words alone is enough to name a move. Words like "press" or "standing" alone are too vague.
+const DIS_HEAD = new Set("squat lunge deadlift burpee plank crunch thrust swing pulldown pushdown pallof woodchop inchworm pigeon shuttle ladder slam rollout bridge climber skater pogo hollow suitcase bulgarian".split(" "));
+const DIS_STOP = new Set("i a an the any all of and or to do doing that my me it is are at in on for with really very much too just no not never hate dislike avoid skip like love want dont doesnt cant dislikes exercise exercises equipment move moves workout workouts stuff things thing anything everything none nothing nope na n using use when they them hurt hurts boring weights weight lifting training kind type types some heavy please prefer rather mostly sure idk um ones one because scare scares scared bad hard everyone gym stand make makes feel feels day days my".split(" "));
+const singular = (w) => (/(ss|us|is|press)$/.test(w) || w.length < 4 ? w : /(sh|ch|ss|x)es$/.test(w) ? w.slice(0, -2) : /ies$/.test(w) ? `${w.slice(0, -3)}y` : /s$/.test(w) ? w.slice(0, -1) : w);
+const stem = (w) => { const s = singular(w); return { squatting: "squat", lunging: "lunge", planking: "plank", jumping: "jump", jumps: "jump", rowing: "row", swinging: "swing", sprinting: "sprint", stretching: "stretch", curling: "curl", hopping: "hop", presses: "press" }[w] || s; };
+const disNorm = (s) => { let t = String(s || "").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " "); for (const [re, to] of DIS_ALIAS) t = t.replace(re, to); return t.trim().split(/\s+/).filter(Boolean).map(stem); };
+const near = (a, b) => { // one typo: a letter added, dropped, changed or two swapped
+  if (a === b) return true; if (Math.abs(a.length - b.length) > 1 || a.length < 5 || b.length < 5 || a[0] !== b[0]) return false;
+  let i = 0; while (i < Math.min(a.length, b.length) && a[i] === b[i]) i++;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+};
+function disMatch(words, EX) { // every move these words name, and the words that named nothing
+  const names = EX.map((e) => ({ e, w: disNorm(e.name) })), vocab = new Set([...names.flatMap((n) => n.w), ...Object.keys(DIS_KIND).flatMap((k) => k.split(" ")), ...Object.keys(DIS_GEAR).flatMap((k) => k.split(" "))]);
+  const t = words.map((w) => (vocab.has(w) || DIS_STOP.has(w) || w.length < 5 ? w : [...vocab].find((v) => near(w, v) || near(w, `${v}s`)) || w)), ids = new Set(), unknown = [];
+  for (let i = 0; i < t.length; ) {
+    let used = 0;
+    for (let n = Math.min(5, t.length - i); n > 0 && !used; n--) {
+      const ph = t.slice(i, i + n), s = ph.join(" ");
+      if (ph.every((w) => DIS_STOP.has(w))) continue;
+      let hit = names.filter((x) => x.w.join(" ") === s).map((x) => x.e); // the full name, unless it is also a family ("push up")
+      if (n === 1 || !hit.length) {
+        const fam = names.filter((x) => ` ${x.w.join(" ")} `.includes(` ${s} `)).map((x) => x.e);
+        if (DIS_GEAR[s]) hit = EX.filter((e) => e.equipment.includes(DIS_GEAR[s]) && !hasEquipment(e, ALL_EQUIPMENT.filter((q) => q !== DIS_GEAR[s])));
+        else if (DIS_KIND[s]) hit = EX.filter(DIS_KIND[s]);
+        else if (fam.length && (n > 1 || DIS_HEAD.has(s))) hit = fam;
+      } else if (["push up", "pull up"].includes(s)) hit = names.filter((x) => ` ${x.w.join(" ")} `.includes(` ${s} `)).map((x) => x.e);
+      if (hit.length) { hit.forEach((e) => ids.add(e.id)); used = n; }
+    }
+    if (!used) { if (!DIS_STOP.has(t[i]) && !vocab.has(t[i]) && t[i].length > 2) unknown.push(t[i]); used = 1; }
+    i += used;
+  }
+  if (!ids.size) unknown.push(...t.filter((w) => !DIS_STOP.has(w) && w.length > 2 && !unknown.includes(w))); // too vague to act on: say so, never drop it silently
+  return { ids, unknown };
 }
+export function dislikesDetail(text, EX) {
+  const out = new Set(), keep = new Set(), unknown = [];
+  for (const part of String(text || "").toLowerCase().replace(/['’]/g, "").split(/[.;!?\n]+|,|\bbut\b|\bthough\b/)) {
+    const [main, ...but] = part.split(/\bexcept(?: for)?\b|\bother than\b|\bunless its\b/);
+    const likes = /\b(love|enjoy|like|fine with|ok with|okay with|dont mind|do not mind|good with|prefer)\b/.test(main) && !/\b(dont|do not|doesnt|didnt|never|not) (really |much )?(like|love|enjoy)\b|\bhate\b|\bdislike\b/.test(main);
+    const m = disMatch(disNorm(main), EX);
+    if (likes) m.ids.forEach((id) => keep.add(id)); else { m.ids.forEach((id) => out.add(id)); unknown.push(...m.unknown); }
+    for (const b of but) disMatch(disNorm(b), EX).ids.forEach((id) => keep.add(id));
+  }
+  return { ids: EX.filter((e) => out.has(e.id) && !keep.has(e.id)).map((e) => e.id), unknown: [...new Set(unknown)] };
+}
+export const dislikesFromText = (text, EX) => dislikesDetail(text, EX).ids;
 
 // ---------- Slot filling ----------
 const TAG = {
@@ -722,10 +780,10 @@ export function applyBreak(program, lastDate, today) {
 }
 const bodyParts = (key) => { const k = key.split("+")[0]; return k.startsWith("full") ? ["push", "pull", "legs"] : k.startsWith("upper") ? ["push", "pull"] : k.startsWith("lower") || k === "legs" ? ["legs"] : k === "push" ? ["push"] : k === "pull" ? ["pull"] : []; };
 // Dates for the workouts left this week. Missed days shift, they never double up.
-// done: [{ date, key }] already trained. Rules: a rest day in every 7, no more than 3 lifting days in a row, 48 hours per muscle.
+// done: [{ date, key }] already trained. Rules: a rest day in every 7, 48 hours per muscle.
 export function planDates({ keys, idx, days, weekStart, done = [], today }) {
   const dows = TRAIN_DOWS[days], span = weekStart < today ? Math.min(14, daysBetween(weekStart, today)) : 0;
-  const expected = days === 6 ? Math.floor((span * 6) / 7) : Array.from({ length: span }, (_, i) => addDays(weekStart, i)).filter((d) => dows.includes(dow(d))).length;
+  const expected = Array.from({ length: span }, (_, i) => addDays(weekStart, i)).filter((d) => dows.includes(dow(d))).length;
   const log = new Map(done.map((d) => [d.date, d.key])), out = [];
   let behind = expected > idx, d = log.has(today) ? addDays(today, 1) : today;
   for (let i = idx; i < keys.length; i++) {
@@ -737,7 +795,6 @@ export function planDates({ keys, idx, days, weekStart, done = [], today }) {
 export function dateOk(d, key, log) {
   const at = (n) => log.get(addDays(d, -n));
   if ([1, 2, 3, 4, 5, 6].every((n) => at(n))) return false;
-  if (isLift(key) && [1, 2, 3].every((n) => at(n) && isLift(at(n)))) return false;
   const y = at(1);
   if (y && isLift(key) && isLift(y) && bodyParts(key).some((b) => bodyParts(y).includes(b))) return false;
   return true;
