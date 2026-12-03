@@ -74,12 +74,21 @@ test("owner email + admin password signs in even when Supabase is connected; oth
 test("reset: the email link carries a one-time code that is only used when the owner saves", async () => {
   const calls = [];
   const sent = [];
+  const links = [];
   const fetchImpl = async (url, init) => {
     const u = new URL(url);
     const body = init.body ? JSON.parse(init.body) : {};
     calls.push(u.pathname);
     const reply = (status, data) => ({ ok: status < 300, status, json: async () => data });
     if (u.host === "api.resend.com") { sent.push(body); return reply(200, { id: "e1" }); }
+    if (u.pathname.endsWith("/rest/v1/password_links")) {
+      const text = async () => "";
+      if (init.method === "POST") { links.push({ ...body, hash: body.hash }); return { ...reply(201, null), text }; }
+      if (init.method === "DELETE") { const h = u.searchParams.get("hash")?.slice(3); const e = decodeURIComponent(u.searchParams.get("email")?.slice(3) ?? ""); links.splice(0, links.length, ...links.filter((l) => l.hash !== h && l.email !== e)); return { ...reply(204, null), text }; }
+      const h = u.searchParams.get("hash")?.slice(3);
+      const rows = links.filter((l) => l.hash === h);
+      return { ...reply(200, rows), text: async () => JSON.stringify(rows) };
+    }
     if (u.pathname.endsWith("/admin/generate_link")) return reply(200, { properties: { hashed_token: "HASH1" } });
     if (u.pathname.endsWith("/verify")) return body.token_hash === "HASH1" ? reply(200, { access_token: "rec", user: { email: "gethelp@desiweb.org" } }) : reply(403, {});
     if (u.pathname.endsWith("/user")) return reply(200, { email: "gethelp@desiweb.org" });
@@ -88,10 +97,15 @@ test("reset: the email link carries a one-time code that is only used when the o
   };
   const e = { ...env, RESEND_API_KEY: "re_x" };
   await sendReset("gethelp@desiweb.org", { fetchImpl, env: e });
-  assert.match(sent[0].text, /\/admin\/reset\?code=HASH1/);
-  assert.ok(!calls.some((p) => p.endsWith("/verify")), "sending the email must not use the code");
-  const s = await setPassword("HASH1", "new-password-1", { fetchImpl, env: e });
+  const code = /\/admin\/reset\?code=(pl_[a-f0-9]+)/.exec(sent[0].text)?.[1];
+  assert.ok(code, "the email carries our own code");
+  assert.match(sent[0].text, /7 days/);
+  assert.ok(!links[0].hash.includes(code) && links[0].hash.length === 64, "only a hash of the code is saved");
+  assert.ok(new Date(links[0].expires) - Date.now() > 6.9 * 864e5, "lasts 7 days");
+  assert.ok(!calls.some((p) => p.endsWith("/verify") || p.endsWith("/generate_link")), "sending the email must not use the code");
+  const s = await setPassword(code, "new-password-1", { fetchImpl, env: e });
   assert.equal(s.token, "tok");
+  await assert.rejects(setPassword(code, "new-password-1", { fetchImpl, env: e }), (x) => x.status === 401, "works once");
   await assert.rejects(setPassword("OLD", "new-password-1", { fetchImpl, env: e }), (x) => x.status === 401);
   await sendReset("someone@else.com", { fetchImpl, env: e });
   assert.equal(sent.length, 1, "no email for non-owner addresses");

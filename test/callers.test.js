@@ -62,6 +62,7 @@ globalThis.fetch = async (url, init = {}) => {
   }
   const table = u.pathname.replace("/rest/v1/", "");
   const eq = (k) => u.searchParams.get(k)?.replace(/^eq\./, "");
+  if (table === "password_links") return reply(init.method === "POST" ? 201 : 200, init.method === "GET" ? [] : null);
   if (table === "network_callers") {
     if (init.method === "GET") {
       let list = db.callers;

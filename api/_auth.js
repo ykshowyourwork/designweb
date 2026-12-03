@@ -18,7 +18,8 @@ import { HttpError, checkAdmin, site } from "./_core.js";
 import { findCaller, saveCaller } from "./_callers.js";
 import { ctx, db } from "./_network.js";
 
-const INVITE_HOURS = 48;
+// Every "set your password" link (invites and "Forgot password?") lasts 7 days and works once.
+const LINK_DAYS = 7;
 const sha = (t) => createHash("sha256").update(String(t)).digest("hex");
 
 const opts = (c = {}) => ({ fetchImpl: c.fetchImpl ?? fetch, env: c.env ?? process.env });
@@ -110,25 +111,21 @@ export async function requireUser(req, c) {
   return who;
 }
 
-/** "Forgot password?": we make a one-time code with Supabase and email our own link through Resend.
- *  The link only opens the page. The code is used when the owner presses Save, so inbox
- *  link-scanners can't use it up first. Says the same thing whether or not the email exists. */
+/** "Forgot password?" and caller invites: we make our own one-time code (saved only as a hash) and
+ *  email the link through Resend. It lasts 7 days (Supabase's own reset codes max out at 24 hours).
+ *  The link only opens the page. The code is used when they press Save, so inbox link-scanners
+ *  can't use it up first. Says the same thing whether or not the email exists. */
 export async function sendReset(email, c, invite) {
   c = opts(c);
   const to = String(email ?? "").trim().toLowerCase();
   if (!invite && !(await whoIs(to, c))) return { ok: true };
-  let link;
-  if (invite) {
-    // Invites get our own link that lasts 48 hours (Supabase's reset codes max out at 24).
-    link = `${site()}/admin/reset?code=${encodeURIComponent(invite.token)}`;
-  } else {
-    const r = await gotrue("admin/generate_link", { method: "POST", body: JSON.stringify({ type: "recovery", email: to }) }, c);
-    const hash = r.data.hashed_token ?? r.data.properties?.hashed_token;
-    if (!r.ok || !hash) return { ok: true };
-    link = `${site()}/admin/reset?code=${encodeURIComponent(hash)}`;
-  }
   const key = c.env.RESEND_API_KEY;
   if (!key) throw new HttpError(503, "Email isn't connected yet (RESEND_API_KEY).");
+  const token = `pl_${randomBytes(24).toString("hex")}`;
+  // One live link per person: a new email replaces the old link.
+  await db(ctx(c), "DELETE", `password_links?email=eq.${encodeURIComponent(to)}`);
+  await db(ctx(c), "POST", "password_links", { hash: sha(token), email: to, expires: new Date(Date.now() + LINK_DAYS * 864e5).toISOString() });
+  const link = `${site()}/admin/reset?code=${encodeURIComponent(token)}`;
   const res = await c.fetchImpl("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
@@ -137,30 +134,43 @@ export async function sendReset(email, c, invite) {
       to: [to],
       subject: invite ? "You're on the DesiWeb call list" : "Set your DesiWeb password",
       text: invite
-        ? `Hi ${invite.name},\n\nJordan added you as a caller for DesiWeb. Tap this link to set your password:\n\n${link}\n\nIt works once, for 48 hours. After that, sign in any time at ${site()}/admin/calls with this email and your password. If the link runs out, tap "Forgot password?" there.`
-        : `Tap this link to set your password for the DesiWeb dashboard:\n\n${link}\n\nIt works once, for about an hour. Didn't ask for this? Ignore this email.`,
+        ? `Hi ${invite.name},\n\nJordan added you as a caller for DesiWeb. Tap this link to set your password:\n\n${link}\n\nIt works once, for 7 days. After that, sign in any time at ${site()}/admin/calls with this email and your password. If the link runs out, tap "Forgot password?" there.`
+        : `Tap this link to set your password for the DesiWeb dashboard:\n\n${link}\n\nIt works once, for 7 days. Didn't ask for this? Ignore this email.`,
     }),
   });
   if (!res.ok) throw new HttpError(502, "The reset email didn't send. Try again in a minute.");
   return { ok: true };
 }
 
+/** Turns one of our codes into a fresh one-time Supabase code for that email, used right away. */
+async function supabaseCode(email, c) {
+  const r = await gotrue("admin/generate_link", { method: "POST", body: JSON.stringify({ type: "recovery", email }) }, c);
+  const hash = r.data.hashed_token ?? r.data.properties?.hashed_token;
+  if (!r.ok || !hash) throw new HttpError(502, "Couldn't set that up. Try again in a minute.");
+  return hash;
+}
+
+const EXPIRED = "That link was already used or is over 7 days old. Tap \"Forgot password?\" on the sign-in page for a new one.";
+
 /** The page from that email sends the code and the new password; we save it and sign in. */
 export async function setPassword(code, password, c) {
   c = opts(c);
   if (String(password ?? "").length < 8) throw new HttpError(400, "Use at least 8 characters.");
   let tokenHash = String(code ?? "");
-  if (tokenHash.startsWith("inv_")) {
-    // A caller invite: check our 48-hour code, then make a fresh one-time Supabase code and use it right away.
+  if (tokenHash.startsWith("pl_")) {
+    const k = (await db(ctx(c), "GET", `password_links?hash=eq.${sha(tokenHash)}&select=hash,email,expires`))?.[0];
+    if (!k || new Date(k.expires) < new Date()) throw new HttpError(401, EXPIRED);
+    tokenHash = await supabaseCode(k.email, c);
+    await db(ctx(c), "DELETE", `password_links?hash=eq.${k.hash}`);
+  } else if (tokenHash.startsWith("inv_")) {
+    // Invites sent before December 2026 kept their code on the caller row.
     const k = (await db(ctx(c), "GET", `network_callers?invite_hash=eq.${sha(tokenHash)}&active=eq.true&select=id,email,invite_expires`))?.[0];
-    if (!k || !k.invite_expires || new Date(k.invite_expires) < new Date()) throw new HttpError(401, "That invite link was already used or is over 48 hours old. Ask Jordan to send it again.");
-    const r = await gotrue("admin/generate_link", { method: "POST", body: JSON.stringify({ type: "recovery", email: k.email }) }, c);
-    tokenHash = r.data.hashed_token ?? r.data.properties?.hashed_token;
-    if (!r.ok || !tokenHash) throw new HttpError(502, "Couldn't set that up. Try again in a minute.");
+    if (!k || !k.invite_expires || new Date(k.invite_expires) < new Date()) throw new HttpError(401, EXPIRED);
+    tokenHash = await supabaseCode(k.email, c);
     await db(ctx(c), "PATCH", `network_callers?id=eq.${k.id}`, { invite_hash: null, invite_expires: null });
   }
   const v = await gotrue("verify", { method: "POST", body: JSON.stringify({ type: "recovery", token_hash: tokenHash }) }, c);
-  if (!v.ok || !v.data.access_token) throw new HttpError(401, "That link was already used or is over an hour old. Ask for a new one from the sign-in page.");
+  if (!v.ok || !v.data.access_token) throw new HttpError(401, EXPIRED);
   const r = await gotrue("user", { method: "PUT", headers: { authorization: `Bearer ${v.data.access_token}` }, body: JSON.stringify({ password: String(password) }) }, c);
   const email = r.data.email ?? v.data.user?.email;
   if (!r.ok || !(await whoIs(email, c))) throw new HttpError(401, "That password didn't save. Ask for a new link.");
@@ -177,8 +187,6 @@ export async function inviteCaller({ name, email } = {}, c) {
   const made = await gotrue("admin/users", { method: "POST", body: JSON.stringify({ email: to, email_confirm: true }) }, c);
   // 422 = the account is already there (an earlier invite): fine, the new link resets it.
   if (!made.ok && made.status !== 422) throw new HttpError(502, "Couldn't make their sign-in. Try again in a minute.");
-  const token = `inv_${randomBytes(24).toString("hex")}`;
-  await db(ctx(c), "PATCH", `network_callers?id=eq.${k.id}`, { invite_hash: sha(token), invite_expires: new Date(Date.now() + INVITE_HOURS * 36e5).toISOString() });
-  await sendReset(to, c, { name: k.name, token });
+  await sendReset(to, c, { name: k.name });
   return k;
 }
