@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Edit site · %name%</title>
+    <script>try{if(localStorage.getItem("desiweb-session"))document.documentElement.classList.add("signed")}catch(e){}</script>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body class="editor">
+    <header class="top">
+      <div class="wrap"><a class="logo" href="/"><!-- @logo --></a><nav class="admin-nav"><a href="/admin">Dashboard</a><a href="/admin/invoices">Invoices</a><a href="/admin/site">Site</a><a href="/admin/edit" aria-current="page">Edit</a><a href="/admin/network">Network</a><button id="signout" class="linkish" hidden>Sign out</button></nav></div>
+    </header>
+    <main class="wrap dash">
+      <form id="login" class="narrow" style="padding-left:0;padding-right:0">
+        <h1>DesiWeb</h1>
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" required />
+        <label for="pw">Password</label>
+        <input id="pw" type="password" autocomplete="current-password" required />
+        <button class="btn" style="margin-top: 14px">Sign in</button>
+        <p class="msg err" id="login-msg" role="alert"></p>
+        <p style="margin-top:10px"><button type="button" class="linkish" id="forgot">Forgot password? Email me a link</button></p>
+      </form>
+
+      <div id="panel" hidden>
+        <h1>Edit site</h1>
+        <p class="muted ed-intro">Change any words, prices, examples or photos on desiweb.org. Tap <b>Publish</b> and it's live in about a minute. Every save can be undone at the bottom.</p>
+
+        <div class="ed">
+          <aside class="ed-files">
+            <input id="ed-find" type="search" placeholder="Find a page or list" aria-label="Find a page or list" />
+            <nav id="ed-list"></nav>
+          </aside>
+
+          <section class="ed-main">
+            <div id="ed-empty" class="ed-empty muted">Pick something on the left to edit it.</div>
+            <div id="ed-work" hidden>
+              <div class="ed-bar">
+                <div><h2 id="ed-title"></h2><a id="ed-see" target="_blank" rel="noopener">See it on the site ↗</a></div>
+                <div class="ed-modes" id="ed-modes" hidden>
+                  <button type="button" data-mode="visual" aria-pressed="true">Tap to edit</button>
+                  <button type="button" data-mode="code" aria-pressed="false">Code</button>
+                </div>
+              </div>
+              <p class="muted ed-help" id="ed-help"></p>
+              <div id="ed-linkbar" class="ed-linkbar" hidden><label>This link goes to <input id="ed-href" /></label><button type="button" class="linkish" id="ed-link-done">Done</button></div>
+              <div id="ed-meta" class="ed-meta" hidden></div>
+              <div id="ed-body"></div>
+            </div>
+          </section>
+        </div>
+
+        <section class="ed-history">
+          <div class="row-head"><h2>Recent saves</h2><button type="button" class="linkish" id="ed-refresh">Refresh</button></div>
+          <ol id="ed-saves"></ol>
+        </section>
+
+        <div class="save-bar ed-save">
+          <input id="ed-note" placeholder="What changed? (optional)" aria-label="What changed" />
+          <span class="muted" id="ed-status"></span>
+          <button class="btn" id="ed-publish" type="button" disabled>Publish</button>
+        </div>
+        <input type="file" id="ed-photo" accept="image/*" hidden />
+      </div>
+    </main>
+    <script type="module" src="/src/edit.js"></script>
+  </body>
+</html>
