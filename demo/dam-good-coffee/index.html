@@ -47,11 +47,7 @@ h2{font-family:var(--gothic);font-weight:400;font-size:clamp(3.2rem,8vw,6.4rem);
 .btn.line:hover{background:var(--ink);color:#fff}
 .btn.red{background:var(--red);border-color:var(--red)}
 
-/* Parental Advisory sticker, their own mark */
-.pa{display:inline-grid;border:2.5px solid var(--ink);background:#fff;color:var(--ink);text-align:center;font:900 10px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;width:96px}
-.pa b{display:block;background:#fff;padding:5px 4px 3px;font-size:10.5px}
-.pa i{display:block;background:var(--ink);color:#fff;font-style:normal;font-size:17px;letter-spacing:.04em;padding:5px 2px 4px}
-.pa s{display:block;text-decoration:none;font-size:9px;padding:3px 4px 4px}
+/* Parental Advisory sticker, drawn from the one on their machine and hats */
 
 /* DesiWeb preview strip */
 .preview{background:var(--ink);color:#bdb8b1;font-size:13px;text-align:center;padding:8px 16px}
@@ -96,7 +92,7 @@ header.top .wrap{display:flex;align-items:center;gap:14px;min-height:70px}
 .hero .dd ul{left:0;right:auto}
 .cups{position:relative;height:min(560px,52vw);display:flex;align-items:flex-end;justify-content:center}
 .cups img{height:100%;width:auto;mix-blend-mode:multiply}
-.cups .pa{position:absolute;top:6%;right:4%;transform:rotate(8deg);z-index:3}
+.cups img.pa{position:absolute;top:5%;right:2%;width:132px;height:auto;mix-blend-mode:normal;transform:rotate(8deg);z-index:3}
 
 /* Marquee strip */
 .strip{border-block:1.5px solid var(--ink);overflow:hidden;white-space:nowrap;padding:12px 0;background:var(--ink);color:#fff}
@@ -235,7 +231,7 @@ html.story .head p{font-size:14px}
 html.story .hero{padding:76px 0 100px}
 html.story .hero .wrap{grid-template-columns:1fr;gap:0}
 html.story .cups{height:44svh;order:-1;margin:0 -10px}
-html.story .cups .pa{transform:rotate(8deg) scale(.82)}
+html.story .cups img.pa{width:98px;right:26px;top:4%}
 html.story .hero h1{font-size:clamp(6rem,32vw,8.6rem);text-align:center}
 html.story .hero h1 span{text-align:center;margin:10px 0 0;letter-spacing:.36em;font-size:.95rem}
 html.story .hero .lead{text-align:center;font-size:1rem;margin:14px auto 14px}
@@ -322,7 +318,7 @@ html.story .facts div{padding:11px 0}
       </div>
       <div class="cups" aria-hidden="true">
         <img src="/demo/dam-good-coffee/img/iced-matcha.webp" alt="" width="1100" height="1438" fetchpriority="high" />
-        <span class="pa"><b>Parental</b><i>ADVISORY</i><s>Explicit coffee</s></span>
+        <img class="pa" src="/demo/dam-good-coffee/img/explicit-coffee.svg" alt="" width="600" height="392" />
       </div>
     </div>
   </section>
