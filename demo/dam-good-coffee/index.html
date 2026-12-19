@@ -7,10 +7,11 @@
 <title>DAM Good Coffee · Coffee, Food &amp; Clothes in Mid-City Los Angeles 90019</title>
 <meta name="description" content="Lattes, matcha, lemonade, toasts and pastries, plus DAM caps, tees and hoodies. 5616 S San Vicente Blvd, Los Angeles 90019. Open daily 8 AM to 4 PM. 4.7 stars on Google." />
 <meta name="theme-color" content="#ffffff" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0a'/%3E%3Ctext x='32' y='45' font-family='serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23fff'%3ED%3C/text%3E%3C/svg%3E" />
+<link rel="icon" href="/demo/dam-good-coffee/img/icon.svg" type="image/svg+xml" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Inter:wght@400;500;600;700;800&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+<link rel="preload" as="font" type="font/woff2" href="/demo/dam-good-coffee/fonts/dam-old-english.woff2" crossorigin />
 <link rel="preload" as="image" href="/demo/dam-good-coffee/img/iced-matcha.webp" />
 <script>
   // Phones open in Story mode, computers in Classic mode. A pick from the switch is remembered.
@@ -25,9 +26,10 @@
 {"@context":"https://schema.org","@type":"CafeOrCoffeeShop","name":"DAM Good Coffee","description":"Coffee shop in Mid-City Los Angeles: lattes, matcha, lemonade, toasts and pastries, plus DAM caps, tees and hoodies.","telephone":"+1-323-243-0792","priceRange":"$1–10","servesCuisine":["Coffee","Breakfast"],"address":{"@type":"PostalAddress","streetAddress":"5616 S San Vicente Blvd","addressLocality":"Los Angeles","addressRegion":"CA","postalCode":"90019","addressCountry":"US"},"aggregateRating":{"@type":"AggregateRating","ratingValue":"4.7","reviewCount":"198"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"08:00","closes":"16:00"}]}
 </script>
 <style>
+@font-face{font-family:'DAM Old English';src:url(/demo/dam-good-coffee/fonts/dam-old-english.woff2) format('woff2');font-display:swap}
 :root{
   --ink:#0a0a0a; --paper:#fff; --bone:#f5f2ec; --line:#e6e2db; --muted:#6b6660; --red:#d0021b; --gold:#c9a13b;
-  --gothic:'UnifrakturMaguntia', 'Old English Text MT', serif; --body:'Inter', system-ui, -apple-system, sans-serif;
+  --gothic:'DAM Old English', serif; --body:'Inter', system-ui, -apple-system, sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
@@ -57,8 +59,7 @@ h2{font-family:var(--gothic);font-weight:400;font-size:clamp(3.2rem,8vw,6.4rem);
 header.top{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;align-items:center;gap:14px;min-height:70px}
 .brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;margin-right:auto}
-.brand .g{font-size:40px;line-height:1}
-.brand .cap{font-size:10px;letter-spacing:.3em}
+.brand .g{font-size:46px;line-height:1}
 .mode{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:10px 14px;font:600 13px var(--body);cursor:pointer;white-space:nowrap}
 
 /* The drop-down: Coffee, Food, Clothes, Events */
@@ -78,8 +79,7 @@ header.top .wrap{display:flex;align-items:center;gap:14px;min-height:70px}
 /* Hero */
 .hero{padding:56px 0 40px;overflow-x:clip;position:relative;z-index:5}
 .hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:30px;align-items:center}
-.hero h1{font-family:var(--gothic);font-weight:400;font-size:clamp(7rem,17vw,15rem);line-height:.82;letter-spacing:-.01em}
-.hero h1 span{display:block;font:800 clamp(1rem,2.1vw,1.5rem)/1 var(--body);letter-spacing:.42em;text-transform:uppercase;margin:14px 0 0 6px}
+.hero h1 img{width:min(600px,100%);height:auto}
 .hero .lead{font-size:clamp(1.05rem,1.5vw,1.25rem);max-width:470px;margin:26px 0 22px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
 .chip{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;white-space:nowrap}
@@ -170,6 +170,39 @@ label{display:grid;gap:5px;font:700 11px var(--body);letter-spacing:.16em;text-t
 input,select,textarea{font:16px var(--body);padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);width:100%}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink)}
 
+/* Points */
+#points{background:var(--red);color:#fff}
+.pts{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
+.pts p{font-size:1.1rem;max-width:430px}
+.row-btns{display:flex;flex-wrap:wrap;gap:10px}
+#points .btn{background:#fff;color:var(--ink);border-color:#fff}#points .btn.line{background:transparent;color:#fff}
+#reward-list{list-style:none;margin:0;padding:0}
+#reward-list li{display:flex;align-items:baseline;gap:18px;padding:16px 0;border-bottom:1.5px solid rgba(255,255,255,.4)}
+#reward-list b{font-size:40px;line-height:1;min-width:96px;font-weight:800}#reward-list span{font-weight:600;font-size:18px}
+
+/* Events calendar */
+.ev-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+#cal{border:1.5px solid var(--ink);border-radius:24px;padding:18px}
+.cal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:18px}
+.cal-top button{width:44px;height:44px;border:0;border-radius:50%;background:var(--bone);font-size:20px;cursor:pointer}.cal-top button:disabled{opacity:.3}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-grid i{font:700 12px var(--body);color:var(--muted);padding:6px 0}
+.cal-grid span,.cal-grid button{aspect-ratio:1;max-height:56px;width:100%;display:grid;place-items:center;border-radius:12px;border:0;background:none;font:600 15px var(--body);padding:0}
+.cal-grid button{background:var(--red);color:#fff;cursor:pointer}
+.cal-grid .past{opacity:.35}.cal-grid .busy{text-decoration:line-through;color:var(--muted)}.cal-grid .today{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.ev{display:flex;gap:16px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 0;cursor:pointer}
+.ev-day{width:62px;flex:none;background:var(--ink);color:#fff;border-radius:14px;text-align:center;padding:8px 0;font-size:12px;font-weight:700}.ev-day b{display:block;font-size:24px;line-height:1.1}
+.ev strong{display:block;font-size:18px}.ev small{display:block;color:var(--muted);font-size:14px}.ev small b{color:var(--red)}
+.ev-none{color:var(--muted);font-size:17px;margin:8px 0}
+#book{margin-top:64px;scroll-margin-top:90px}#book h3{font-size:clamp(2.2rem,5vw,3.4rem)}
+.say{font-weight:600;margin:0;min-height:1.5em}.say.err{color:#b00016}[hidden]{display:none!important}
+#event-dialog{border:0;border-radius:24px;padding:24px;width:min(500px,calc(100% - 28px));max-height:calc(100dvh - 32px);overflow:auto;color:var(--ink)}
+#event-dialog::backdrop{background:rgba(0,0,0,.6)}
+#event-dialog h3{font-family:var(--gothic);font-weight:400;font-size:36px;margin:6px 0 8px}
+#event-dialog img{width:100%;max-height:320px;object-fit:contain;background:var(--bone);border-radius:16px;margin-bottom:14px}
+.dlg-x{float:right;width:40px;height:40px;border:0;border-radius:50%;background:var(--bone);cursor:pointer;margin:0 0 8px 8px}
+.dlg-cal{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font-weight:600;font-size:14px}
+
 /* Visit */
 #visit{background:var(--bone)}
 .visit{display:grid;grid-template-columns:1fr 1.2fr;gap:30px;align-items:stretch}
@@ -181,7 +214,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink)}
 .visit .ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 
 footer{background:var(--ink);color:#a8a39c;padding:60px 0 120px;text-align:center}
-footer .g{display:block;color:#fff;font-size:88px;line-height:1}
+footer img{width:min(340px,78vw);height:auto;margin:0 auto 18px}
 footer p{margin:8px 0}
 footer a{color:#fff}
 
@@ -196,12 +229,11 @@ footer a{color:#fff}
 .dock-menu b{display:block;font-family:var(--gothic);font-weight:400;font-size:28px;line-height:1}
 .dock-menu small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 
-.note{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);z-index:60;background:var(--ink);color:#fff;padding:14px 20px;border-radius:16px;font-weight:600;max-width:calc(100% - 40px);text-align:center}
 .swipe{display:none}
 .story-only{display:none}
 
 @media (max-width:960px){
-  .hero .wrap,.events,.visit{grid-template-columns:1fr}
+  .hero .wrap,.events,.visit,.pts,.ev-grid{grid-template-columns:1fr}
   .cups{height:72vw;order:-1}
   .racks,.racks.hats{grid-template-columns:repeat(3,1fr)}
   .toasts{grid-template-columns:1fr}
@@ -230,10 +262,9 @@ html.story .head p{font-size:14px}
 /* Screen 1 */
 html.story .hero{padding:76px 0 100px}
 html.story .hero .wrap{grid-template-columns:1fr;gap:0}
-html.story .cups{height:44svh;order:-1;margin:0 -10px}
+html.story .cups{height:37svh;order:-1;margin:0 -10px}
 html.story .cups img.pa{width:98px;right:26px;top:4%}
-html.story .hero h1{font-size:clamp(6rem,32vw,8.6rem);text-align:center}
-html.story .hero h1 span{text-align:center;margin:10px 0 0;letter-spacing:.36em;font-size:.95rem}
+html.story .hero h1 img{width:min(78vw,36svh);margin:4px auto 0}
 html.story .hero .lead{text-align:center;font-size:1rem;margin:14px auto 14px}
 html.story .chips{justify-content:center;flex-wrap:nowrap;margin-bottom:0}
 html.story .chip{font-size:12px;padding:6px 10px}
@@ -269,15 +300,12 @@ html.story .racks.hats .turn{display:none}
 html.story .racks.hats .prod small{display:none}
 html.story .racks.hats{margin-top:10px}
 html.story .shop-note{display:none}
-/* Events + Visit */
-html.story .events{gap:16px}
-html.story .events .art{max-height:26svh;border-radius:20px}
-html.story .events .art img{height:100%;width:100%;object-fit:cover;object-position:center 40%}
-html.story .ideas{margin:10px 0 0}
-html.story .book{display:none}
-.ideas span{font-size:12px;padding:6px 10px}
-html.story #events form{display:none}
-html.story #events .book{display:inline-flex;margin-top:18px}
+/* Points, Events, Visit */
+html.story .pts{gap:18px}html.story #reward-list b{font-size:30px;min-width:72px}html.story #reward-list li{padding:12px 0}
+html.story .ev-grid{gap:8px}html.story #cal{padding:8px 12px;border-radius:18px}html.story .cal-top{font-size:15px;margin:0}html.story .cal-top button{width:38px;height:38px}
+html.story .cal-grid{gap:2px}html.story .cal-grid span,html.story .cal-grid button{aspect-ratio:auto;height:min(36px,4.4svh);font-size:14px}html.story .cal-grid i{padding:2px 0}
+html.story #event-list{max-height:24svh;overflow-y:auto}html.story .ev{padding:8px 0}html.story .ev-day{padding:5px 0}
+html.story #events .head p{display:none}html.story #events .book{display:inline-flex;margin-top:12px}
 html.story .visit iframe{min-height:0;height:24svh}
 html.story .facts div{padding:11px 0}
 </style>
@@ -287,12 +315,12 @@ html.story .facts div{padding:11px 0}
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="DAM Good Coffee, home"><span class="g">DAM</span><span class="cap">Good Coffee</span></a>
+    <a class="brand" href="#top" aria-label="DAM Good Coffee, home"><span class="g">DAM</span></a>
     <div class="dd" data-dd>
       <button type="button" aria-expanded="false" aria-haspopup="true">MENU <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
       <ul role="menu"></ul>
     </div>
-    <a class="btn line go" href="#visit">Visit</a>
+    <a class="btn line go" href="/demo/dam-good-coffee/points" data-account>Sign in</a>
     <button class="mode" type="button" id="mode">Story mode</button>
   </div>
 </header>
@@ -301,8 +329,8 @@ html.story .facts div{padding:11px 0}
   <section class="hero" id="top">
     <div class="wrap">
       <div>
-        <h1>DAM<span>Good Coffee</span></h1>
-        <p class="lead">Coffee, toast and threads from 90019. Pull up on San Vicente, grab a drink, leave with a fit.</p>
+        <h1><img src="/demo/dam-good-coffee/img/dam-logo.webp" alt="DAM Good Coffee: lifestyle with a cup" width="1686" height="822" fetchpriority="high" /></h1>
+        <p class="lead">DAM Good Coffee. Drinks, toast and threads from 90019. Pull up on San Vicente, grab a drink, leave with a fit.</p>
         <div class="chips">
           <span class="chip" id="open"><span class="dot"></span><span>Open daily 8 AM to 4 PM</span></span>
           <a class="chip" href="https://www.google.com/maps/search/?api=1&query=Dam+Good+Coffee+5616+S+San+Vicente+Blvd+Los+Angeles" target="_blank" rel="noopener" style="text-decoration:none"><span class="star">★</span> 4.7 · 198 Google reviews</a>
@@ -310,7 +338,7 @@ html.story .facts div{padding:11px 0}
         <div class="pick">
           <span class="cap">I'm here for</span>
           <div class="dd" data-dd>
-            <button type="button" aria-expanded="false" aria-haspopup="true">COFFEE, FOOD, CLOTHES, EVENTS <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+            <button type="button" aria-expanded="false" aria-haspopup="true">PICK ONE <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
             <ul role="menu"></ul>
           </div>
         </div>
@@ -405,21 +433,39 @@ html.story .facts div{padding:11px 0}
     </div>
   </section>
 
-  <section id="events">
-    <div class="wrap events">
-      <div class="art"><img loading="lazy" src="/demo/dam-good-coffee/img/notorious-cup.webp" alt="The notorious DAM: an empty cup, ready to sip" /></div>
+  <section id="points">
+    <div class="wrap pts">
       <div>
-        <span class="cap" style="color:var(--red)">04 · Events</span>
-        <h2>Events</h2>
-        <p class="muted">Book the shop for your next pop-up, shoot, meetup or morning party. Tell us the date and we'll make it happen.</p>
-        <div class="ideas"><span>Pop-ups</span><span>DJ mornings</span><span>Photo shoots</span><span>Birthdays</span><span>Meetups</span><span>Private hours</span></div>
-        <a class="btn book" href="#" data-book>Book the shop</a>
-        <form data-demo>
-          <div class="row"><label>Name<input required autocomplete="name" /></label><label>Phone<input type="tel" required autocomplete="tel" /></label></div>
-          <div class="row"><label>Date<input type="date" required /></label><label>Guests<select><option>Under 20</option><option>20 to 50</option><option>50+</option></select></label></div>
-          <label>What's the event?<textarea rows="3" placeholder="Pop-up, shoot, birthday..."></textarea></label>
-          <button class="btn" type="submit">Send request</button>
-        </form>
+        <span class="cap">04 · Points</span>
+        <h2>Points</h2>
+        <p><b id="per-dollar">Every $1 is a point</b>. Show your card at the counter, stack them up, get free stuff.</p>
+        <div class="row-btns"><a class="btn" href="/demo/dam-good-coffee/points?join" data-account>Join free</a><a class="btn line" href="/demo/dam-good-coffee/points" data-card>See my card</a></div>
+      </div>
+      <ul id="reward-list"><li><b>50</b><span>Free pastry</span></li><li><b>75</b><span>Any drink on us</span></li><li><b>250</b><span>DAM crew socks</span></li></ul>
+    </div>
+  </section>
+
+  <section id="events">
+    <div class="wrap">
+      <div class="head">
+        <div><span class="cap">05 · Events</span><h2>Events</h2></div>
+        <p>What's on at the shop. Tap one for details or to say you're going.</p>
+      </div>
+      <div class="ev-grid"><div id="cal"></div><div id="event-list"></div></div>
+      <a class="btn line book" href="#" data-book>Book the shop</a>
+      <div class="events classic-only" id="book">
+        <div class="art"><img loading="lazy" src="/demo/dam-good-coffee/img/notorious-cup.webp" alt="The notorious DAM: an empty cup, ready to sip" /></div>
+        <div>
+          <h3 class="g">Book the shop</h3>
+          <p class="muted">Pop-ups, shoots, meetups, birthdays. Send your date and the shop will call you.</p>
+          <form id="book-form">
+            <div class="row"><label>Name<input name="name" required autocomplete="name" maxlength="80" /></label><label>Phone<input name="phone" type="tel" required autocomplete="tel" maxlength="30" /></label></div>
+            <div class="row"><label>Date<input name="date" type="date" required /></label><label>Guests<select name="guests"><option>Under 20</option><option>20 to 50</option><option>50+</option></select></label></div>
+            <label>What's the event?<textarea name="details" rows="3" maxlength="1000" placeholder="Pop-up, shoot, birthday..."></textarea></label>
+            <button class="btn" type="submit">Send request</button>
+            <p class="say" role="status"></p>
+          </form>
+        </div>
       </div>
     </div>
   </section>
@@ -446,15 +492,15 @@ html.story .facts div{padding:11px 0}
 </main>
 
 <footer>
-  <span class="g">DAM</span>
-  <p>Streetwear. Culture. Caffeine.</p>
+  <img src="/demo/dam-good-coffee/img/dam-logo-white.webp" alt="DAM: lifestyle with a cup" width="1686" height="822" loading="lazy" />
+  <p>DAM Good Coffee. Streetwear. Culture. Caffeine.</p>
   <p>5616 S San Vicente Blvd, Los Angeles 90019 · <a href="tel:+13232430792">(323) 243-0792</a></p>
   <p style="margin-top:22px;font-size:13px">Website by <a href="https://desiweb.org" target="_blank" rel="noopener">DesiWeb</a></p>
 </footer>
 
 <nav class="dock" aria-label="Quick actions"><a href="tel:+13232430792">Call</a><button class="main" type="button" id="dock-menu-btn" aria-expanded="false">Menu ▴</button><a href="https://www.google.com/maps/dir/?api=1&destination=Dam+Good+Coffee+5616+S+San+Vicente+Blvd+Los+Angeles+CA+90019" target="_blank" rel="noopener">Directions</a></nav>
 <div class="dock-menu" id="dock-menu" hidden></div>
-<div class="note" hidden>Got it. This is a preview, so nothing was sent. On the live site this goes straight to DAM.</div>
+<dialog id="event-dialog"></dialog>
 
 <script>
 (function () {
@@ -464,7 +510,8 @@ html.story .facts div{padding:11px 0}
     ["coffee", "Coffee", "Lattes, matcha, lemonade", "iced-matcha"],
     ["food", "Food", "Toasts and pastries", "avocado-toast"],
     ["clothes", "Clothes", "Caps, tees, hoodies", "hat-black"],
-    ["events", "Events", "Book the shop", "notorious-cup"]
+    ["points", "Points", "Free drinks and gear", "cold-foam-americano"],
+    ["events", "Events", "Calendar and booking", "notorious-cup"]
   ];
   var item = function (m) { return '<a href="#' + m[0] + '" data-go="' + m[0] + '"><img src="/demo/dam-good-coffee/img/' + m[3] + '.webp" alt="" loading="lazy" /><span><b>' + m[1] + '</b><small>' + m[2] + '</small></span></a>'; };
 
@@ -511,10 +558,8 @@ html.story .facts div{padding:11px 0}
   // Clothes: tap to see the back (phones), hover on computers.
   document.querySelectorAll(".prod").forEach(function (p) { if (p.querySelectorAll(".ph img").length > 1) p.onclick = function () { p.classList.toggle("flip"); }; });
 
-  // Event request: preview only, shows a note instead of sending.
-  var note = document.querySelector(".note");
-  document.querySelector("form[data-demo]").onsubmit = function (e) { e.preventDefault(); this.reset(); note.hidden = false; setTimeout(function () { note.hidden = true; }, 4200); };
-  document.querySelector("[data-book]").onclick = function (e) { e.preventDefault(); setMode(false, false); setTimeout(function () { $("events").scrollIntoView(); document.querySelector("form[data-demo] input").focus(); }, 50); };
+  // Book the shop: the form lives in Classic mode (src/dam-home.js sends it).
+  document.querySelector("[data-book]").onclick = function (e) { e.preventDefault(); setMode(false, false); setTimeout(function () { $("book").scrollIntoView(); $("book-form").elements.name.focus({ preventScroll: true }); }, 50); };
 
   // Story mode / Classic mode switch. Story mode loops back to the top after the last screen.
   var modeBtn = $("mode"), loopIO = null;
@@ -540,5 +585,6 @@ html.story .facts div{padding:11px 0}
   setMode(html.classList.contains("story"), false);
 })();
 </script>
+<script type="module" src="/src/dam-home.js"></script>
 </body>
 </html>

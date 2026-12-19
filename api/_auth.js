@@ -35,7 +35,7 @@ async function gotrue(path, init, c) {
   return { ok: res.ok, status: res.status, data };
 }
 
-function allowed(email, env) {
+export function allowed(email, env) {
   const list = String(env.ADMIN_EMAILS || brand.email)
     .split(",")
     .map((s) => s.trim().toLowerCase())
